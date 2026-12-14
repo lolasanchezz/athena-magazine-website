@@ -1,0 +1,212 @@
+:root {
+  --grid: #96b5ff;
+  --paper: #fafafc;
+  --ink: #000;
+  --serif: "Instrument Serif", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, sans-serif;
+
+  /* thick white die-cut border + a soft shadow, for anything sticker-like */
+  --edge: 4px;
+  --sticker-outline:
+    drop-shadow(var(--edge) 0 0 #fff)
+    drop-shadow(calc(var(--edge) * -1) 0 0 #fff)
+    drop-shadow(0 var(--edge) 0 #fff)
+    drop-shadow(0 calc(var(--edge) * -1) 0 #fff)
+    drop-shadow(0 4px 6px rgba(40, 50, 90, 0.22));
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+
+body {
+  color: var(--ink);
+  font-family: var(--sans);
+  background-color: var(--paper);
+  /* blue graph-paper grid */
+  background-image:
+    linear-gradient(to right, var(--grid) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--grid) 2px, transparent 2px);
+  background-size: 34px 34px;
+  background-position: center top;
+  overflow-x: hidden;
+}
+
+/* ---------- board: full-screen, text centred, stickers on top ---------- */
+.board {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: min(44rem, 100% - 3rem);
+  padding: 4rem 0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* small "check out our past magazine" label pinned to the top */
+.past {
+  position: absolute;
+  top: 0.9rem;
+  left: 50%;
+  translate: -50% 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.past__cover {
+  display: block;
+  width: 1.9rem;
+  rotate: -10deg;
+  filter:
+    drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff)
+    drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)
+    drop-shadow(0 2px 3px rgba(40, 50, 90, 0.22));
+  transition: rotate 0.2s ease, scale 0.2s ease;
+}
+.past__cover img { display: block; width: 100%; height: auto; }
+.past__cover:hover,
+.past__cover:focus-visible { rotate: -4deg; scale: 1.25; }
+
+.title {
+  margin: 0 0 2.5rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.75rem, 9vw, 9rem);
+  line-height: 1.05;
+  white-space: nowrap;
+  /* thick white outline around the lettering (half of the stroke shows) */
+  -webkit-text-stroke: 0.42em #fff;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 4px 6px rgba(40, 50, 90, 0.15));
+}
+
+/* Athena logo pinned above the gap between the "h" and "e" of "athena",
+   tucked into the title's white outline so they read as one lockup.
+   main.js sets --pin-x from the real glyph position; 2.2em is the fallback. */
+.title { position: relative; }
+.title__logo {
+  position: absolute;
+  left: var(--pin-x, 2.2em);
+  bottom: 0.86em;
+  translate: -50% 0;
+  width: 1.15em;
+  max-width: none;
+  height: auto;
+  filter:
+    drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff)
+    drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff);
+}
+
+.pitch {
+  max-width: 36rem;
+  margin: 0 auto 2rem;
+  font-size: clamp(1.3rem, 2vw, 1.75rem);
+  line-height: 1.227;
+}
+
+.cta {
+  max-width: 30rem;
+  margin: 0 auto;
+  font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+  line-height: 1.227;
+}
+
+.past, .pitch, .cta {
+  text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper), 0 0 1px var(--paper);
+}
+
+.channel {
+  display: block;
+  width: fit-content;
+  margin: 0.1em auto;
+  color: #5f8bff;
+  font-weight: 700;
+  font-size: 1.6em;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.channel:hover, .channel:focus-visible { text-decoration: underline; }
+
+:focus-visible { outline: 2px solid var(--grid); outline-offset: 3px; }
+
+/* ---------- stickers ---------- */
+.stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  width: calc(var(--w) * 1vw);
+  min-width: 48px;
+  height: auto;
+  translate: -50% -50%;
+  rotate: var(--r, 0deg);
+  filter: var(--sticker-outline);
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 0.15s ease, rotate 0.15s ease, filter 0.15s ease;
+}
+.sticker:hover { scale: 1.06; }
+
+.sticker.is-dragging {
+  cursor: grabbing;
+  scale: 1.14;
+  rotate: calc(var(--r, 0deg) + 4deg);
+  filter:
+    drop-shadow(var(--edge) 0 0 #fff)
+    drop-shadow(calc(var(--edge) * -1) 0 0 #fff)
+    drop-shadow(0 var(--edge) 0 #fff)
+    drop-shadow(0 calc(var(--edge) * -1) 0 #fff)
+    drop-shadow(0 14px 14px rgba(40, 50, 90, 0.3));
+}
+
+/* ---------- phones / tall screens: stickers above and below the text ---------- */
+@media (max-aspect-ratio: 4/5), (max-width: 700px) {
+  :root { --edge: 3px; }
+  .content { padding: 15rem 0 13rem; }
+  .sticker {
+    left: calc(var(--mx) * 1%);
+    top: calc(var(--my) * 1%);
+    width: calc(var(--mw) * 1vw);
+    min-width: 40px;
+  }
+  .title { font-size: clamp(2.6rem, 13vw, 6rem); }
+  .stickers { top: 2.75rem; }
+  .sticker.extra { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker, .past__cover { transition: none; }
+}
+
+/* pen trail canvas (drawn by main.js) */
+.ink {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
